@@ -28,6 +28,36 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <body>
 
 <style>
+.gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px}
+.gate[hidden]{display:none}
+.gbox{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh);padding:28px 22px;text-align:center;animation:in .4s cubic-bezier(.2,.8,.2,1)}
+.gicon{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;background:var(--blue2);color:var(--blue);display:grid;place-items:center}
+.gbox h2{margin:0 0 6px;font-size:26px}
+.gbox p{margin:0 0 18px;color:var(--mute);font-size:15px}
+.gbox input{width:100%;min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:500 18px var(--f);padding:0 16px;text-align:center}
+.gbox input:focus{outline:none;border-color:var(--blue)}
+.gbox button{margin-top:12px;width:100%;min-height:54px;border-radius:14px;background:var(--blue);color:#fff;font-size:18px;font-weight:700}
+.gbox button:disabled{opacity:.45}
+.gbox small{display:block;margin-top:12px;color:var(--mute);font-size:13px}
+.who{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:rgba(255,255,255,.12);border-radius:10px;padding:4px 10px;color:#fff;white-space:nowrap}
+.who b{color:#f0c46a;font-weight:700;direction:ltr;unicode-bidi:isolate}
+@media(max-width:560px){.who .nm{display:none}}
+.toast{position:fixed;top:76px;inset-inline:16px;margin:0 auto;max-width:420px;z-index:60;background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--gold);border-radius:16px;box-shadow:0 12px 32px rgba(20,33,61,.18);padding:14px 18px;font-size:18px;font-weight:700;text-align:center;animation:in .4s cubic-bezier(.2,.8,.2,1);transition:opacity .4s,transform .4s}
+.toast.out{opacity:0;transform:translateY(-10px)}
+</style>
+<div class="toast" id="toast" hidden></div>
+<div class="gate" id="gate" hidden>
+ <form class="gbox" id="gateForm">
+  <div class="gicon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+  <h2>أهلاً بك 👋</h2>
+  <p>اكتب اسمك عشان تبدأ الاختبار</p>
+  <input id="nameIn" maxlength="40" autocomplete="name" placeholder="اسمك" required>
+  <button id="gateBtn" disabled>دخول</button>
+  <small>يُحفظ اسمك ورمز تتبع خاص بك في سجل الدخول.</small>
+ </form>
+</div>
+
+<style>
 header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:20}
 :root[data-theme=dark] header{background:#0b2a63}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) header{background:#0b2a63}}
@@ -50,6 +80,7 @@ header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:20}
 <header>
  <div class="wrap bar">
   <div class="brand"><span>اختبار مصطلحات <b>MASS 105</b><small>Media Texts in the English Language</small></span></div>
+  <span class="who" id="who" hidden><span class="nm" id="whoName"></span><b id="whoCode"></b></span>
   <button class="hb" id="homeBtn" hidden aria-label="الرئيسية">⌂<span class="t"> الرئيسية</span></button>
   <button class="hb" id="restartBtn" hidden aria-label="إعادة الاختبار">إعادة<span class="t"> الاختبار</span> 🔄</button>
  </div>
@@ -1062,7 +1093,7 @@ function build(scope){
  for(const t of terms){if(type!=="tf")qs.push(mcq(t));if(type!=="mcq")qs.push(tf(t))}
  return shuf(qs);
 }
-function start(scope){S.scope=scope;S.review=false;begin(build(scope))}
+function start(scope){S.scope=scope;S.review=false;begin(build(scope));log("بدء اختبار",(scope==="all"?"شامل":"محاضرة "+scope)+" · "+({both:"الاثنان",mcq:"اختيار من متعدد",tf:"صح وخطأ"})[type])}
 function begin(qs){Object.assign(S,{qs,idx:0,ok:0,no:0,wrong:[],answered:false});show("quiz");renderQ()}
 
 function stats(){
@@ -1118,6 +1149,7 @@ document.addEventListener("keydown",e=>{
 
 function end(){
  show("end");const n=S.qs.length,p=Math.round(S.ok/n*100);
+ log(S.review?"إنهاء مراجعة الأخطاء":"إنهاء اختبار",(S.scope==="all"?"شامل":"محاضرة "+S.scope)+" · "+S.ok+"/"+n+" ("+p+"%)");
  const msg=p>=90?"ممتاز! أنت جاهز للاختبار":p>=75?"أداء جيد جداً، راجع أخطاءك القليلة":p>=50?"بداية جيدة، المراجعة ستصنع الفرق":"لا بأس، أعد المحاولة وركّز على التلميحات";
  const scopeName=S.scope==="all"?"الاختبار الشامل":"المحاضرة "+arNum(S.scope)+": "+LECTURES[S.scope-1].ar;
  const uniq=[...new Map(S.wrong.map(q=>[q.t.id,q.t])).values()];
@@ -1137,6 +1169,27 @@ function end(){
   S.review=true;begin(qs);
  };
 }
+/* visitor + log */
+const LOG_URL="https://script.google.com/macros/s/AKfycbwfUn4OeVzHotDE_fZ0VAOqJK4kBEOV9pD5eGHxNNYYbKydeC7JbHHms3zmX6m5XRAVWA/exec";
+const st={};try{Object.assign(st,JSON.parse(localStorage.getItem("m105user")||"{}"))}catch(e){}
+const saveU=()=>{try{localStorage.setItem("m105user",JSON.stringify(st))}catch(e){}};
+if(!st.code){st.code="MASS-"+String(Math.floor(Math.random()*1e8)).padStart(8,"0");saveU()}
+const dev=()=>{const u=navigator.userAgent;return(/iPhone|iPad/.test(u)?"iPhone/iPad":/Android/.test(u)?"Android":/Mac/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Other")+" · "+(/Edg\//.test(u)?"Edge":/Chrome\//.test(u)?"Chrome":/Safari\//.test(u)?"Safari":/Firefox\//.test(u)?"Firefox":"Browser")};
+function log(ev,detail){
+ if(!LOG_URL)return;
+ const body=JSON.stringify({name:st.name||"",code:st.code,event:ev,detail:detail||"",visits:st.visits||0,device:dev(),page:location.href});
+ try{fetch(LOG_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body}).catch(()=>{})}catch(e){}
+}
+function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;t.classList.remove("out");clearTimeout(toast.h);toast.h=setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.hidden=true,400)},3200)}
+function enter(back){
+ st.visits=(st.visits||0)+1;saveU();
+ $("whoName").textContent=st.name;$("whoCode").textContent=st.code;$("who").hidden=false;$("gate").hidden=true;
+ log("دخول",back?"زيارة عائدة":"أول دخول");
+ toast(back?"مرحباً بعودتك يا "+st.name+" 👋":"أهلاً "+st.name+"، بالتوفيق في الاختبار!");
+}
+$("nameIn").addEventListener("input",e=>{$("gateBtn").disabled=!e.target.value.trim()});
+$("gateForm").addEventListener("submit",e=>{e.preventDefault();const n=$("nameIn").value.trim().replace(/\s+/g," ");if(!n)return;st.name=n;enter(false)});
+if(st.name)enter(true);else{$("gate").hidden=false;setTimeout(()=>$("nameIn").focus(),100)}
 renderHome();
 }
 </script>
