@@ -38,10 +38,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .gbox input:focus{outline:none;border-color:var(--blue)}
 .gbox button{margin-top:12px;width:100%;min-height:54px;border-radius:14px;background:var(--blue);color:#fff;font-size:18px;font-weight:700}
 .gbox button:disabled{opacity:.45}
-.gbox small{display:block;margin-top:12px;color:var(--mute);font-size:13px}
-.who{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:rgba(255,255,255,.12);border-radius:10px;padding:4px 10px;color:#fff;white-space:nowrap}
-.who b{color:#f0c46a;font-weight:700;direction:ltr;unicode-bidi:isolate}
-@media(max-width:560px){.who .nm{display:none}}
+.gbox small{display:block;margin-top:14px;color:var(--gold);font-size:17px;font-weight:700}
+.who{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;max-width:40vw;overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,.12);border-radius:10px;padding:4px 10px;color:#fff;white-space:nowrap}
 .toast{position:fixed;top:76px;inset-inline:16px;margin:0 auto;max-width:420px;z-index:60;background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--gold);border-radius:16px;box-shadow:0 12px 32px rgba(20,33,61,.18);padding:14px 18px;font-size:18px;font-weight:700;text-align:center;animation:in .4s cubic-bezier(.2,.8,.2,1);transition:opacity .4s,transform .4s}
 .toast.out{opacity:0;transform:translateY(-10px)}
 </style>
@@ -53,7 +51,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <p>اكتب اسمك عشان تبدأ الاختبار</p>
   <input id="nameIn" maxlength="40" autocomplete="name" placeholder="اسمك" required>
   <button id="gateBtn" disabled>دخول</button>
-  <small>يُحفظ اسمك ورمز تتبع خاص بك في سجل الدخول.</small>
+  <small>يا مرحبا بك</small>
  </form>
 </div>
 
@@ -80,7 +78,7 @@ header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:20}
 <header>
  <div class="wrap bar">
   <div class="brand"><span>اختبار مصطلحات <b>MASS 105</b><small>Media Texts in the English Language</small></span></div>
-  <span class="who" id="who" hidden><span class="nm" id="whoName"></span><b id="whoCode"></b></span>
+  <span class="who" id="who" hidden>👤 <span id="whoName"></span></span>
   <button class="hb" id="homeBtn" hidden aria-label="الرئيسية">⌂<span class="t"> الرئيسية</span></button>
   <button class="hb" id="restartBtn" hidden aria-label="إعادة الاختبار">إعادة<span class="t"> الاختبار</span> 🔄</button>
  </div>
@@ -1183,7 +1181,7 @@ function log(ev,detail){
 function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;t.classList.remove("out");clearTimeout(toast.h);toast.h=setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.hidden=true,400)},3200)}
 function enter(back){
  st.visits=(st.visits||0)+1;saveU();
- $("whoName").textContent=st.name;$("whoCode").textContent=st.code;$("who").hidden=false;$("gate").hidden=true;
+ $("whoName").textContent=st.name;$("who").hidden=false;$("gate").hidden=true;
  log("دخول",back?"زيارة عائدة":"أول دخول");
  toast(back?"مرحباً بعودتك يا "+st.name+" 👋":"أهلاً "+st.name+"، بالتوفيق في الاختبار!");
 }
