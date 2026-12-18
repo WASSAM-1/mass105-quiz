@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d91">
 <title>اختبار مصطلحات MASS 105</title>
 <meta name="claude:search" content="An interactive touch quiz for the MASS 105 course on English media terminology, covering 129 terms across eight lectures. Learners pick a lecture or the full set, choose multiple-choice, true/false or both, and get live counters, hints, instant colored feedback with Arabic translations, and a mistakes-review round. Arabic right-to-left interface with English terms, light white and blue design with gold accents; works like a flashcard or exam-practice app.">
 <style>
@@ -56,7 +57,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </div>
 
 <style>
-header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:20}
+header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top)}
+header::before{content:"";position:absolute;inset-inline:0;bottom:100%;height:100vh;background:inherit}
 :root[data-theme=dark] header{background:#0b2a63}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) header{background:#0b2a63}}
 .bar{display:flex;align-items:center;gap:10px;min-height:60px}
