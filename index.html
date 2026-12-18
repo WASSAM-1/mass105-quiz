@@ -93,7 +93,7 @@ header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:20}
 <section id="home" class="view wrap">
  <div class="hero">
   <h1>اختبر نفسك في المصطلحات الإعلامية</h1>
-  <p>١٢٩ مصطلحاً من ٨ محاضرات، لكل مصطلح سؤال اختيار من متعدد وسؤال صح وخطأ. اختر نوع الأسئلة ثم المحاضرة.</p>
+  <p>129 مصطلحاً من 8 محاضرات، لكل مصطلح سؤال اختيار من متعدد وسؤال صح وخطأ. اختر نوع الأسئلة ثم المحاضرة.</p>
  </div>
  <div class="lbl">نوع الأسئلة</div>
  <div class="seg" id="typeSeg" role="group" aria-label="نوع الأسئلة">
@@ -1011,7 +1011,7 @@ const TERMS = {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const arNum=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const arNum=n=>String(n);
 
 /* flatten terms */
 const ALL=[],BY={};
@@ -1121,7 +1121,7 @@ function end(){
  const msg=p>=90?"ممتاز! أنت جاهز للاختبار":p>=75?"أداء جيد جداً، راجع أخطاءك القليلة":p>=50?"بداية جيدة، المراجعة ستصنع الفرق":"لا بأس، أعد المحاولة وركّز على التلميحات";
  const scopeName=S.scope==="all"?"الاختبار الشامل":"المحاضرة "+arNum(S.scope)+": "+LECTURES[S.scope-1].ar;
  const uniq=[...new Map(S.wrong.map(q=>[q.t.id,q.t])).values()];
- $("endBox").innerHTML=`<div class="ring" style="--p:${p}"><div><b>${arNum(p)}٪</b><small>النتيجة</small></div></div>
+ $("endBox").innerHTML=`<div class="ring" style="--p:${p}"><div><b>${arNum(p)}%</b><small>النتيجة</small></div></div>
   <h2>${msg}</h2><p>${esc(scopeName)}${S.review?" · جولة مراجعة الأخطاء":""}</p>
   <div class="sum"><div class="o"><b>${arNum(S.ok)}</b>صحيح</div><div class="n"><b>${arNum(S.no)}</b>خطأ</div><div><b>${arNum(n)}</b>إجمالي الأسئلة</div></div>
   <div class="acts">
